@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Annotated, Literal
 
 from auto_mas_core import (
-    ConfigCollection,
+    DualKeyCollection,
     ExecutablePath,
     FolderPath,
     GameDeviceEntry,
@@ -15,11 +15,18 @@ from auto_mas_core import (
     collection,
     ui,
 )
-from pydantic import Field
+from pydantic import Field, StrictStr
 
 
 class WinProcessDevice(GameDeviceEntry):
     """一个配置目标的稳定设备身份，进程退出后仍保留。"""
+
+    class Info(GameDeviceEntry.Info):
+        index: Annotated[StrictStr, ui(visibility=UiVisibility.DISABLE)] = Field(
+            default="client", description="客户端设备编号"
+        )
+
+    info: Info = Field(default_factory=Info)  # pyright: ignore[reportIncompatibleVariableOverride]
 
 
 class WinProcessGame(GameEntry):
@@ -46,7 +53,9 @@ class WinProcessGame(GameEntry):
         force_kill: bool = Field(default=False, description="关闭时强制结束目标进程")
 
     info: Info = Field(default_factory=Info, description="游戏信息")  # pyright: ignore[reportIncompatibleVariableOverride]
-    devices: ConfigCollection[WinProcessDevice] = collection(WinProcessDevice)  # type: ignore[assignment]  # pyright: ignore[reportIncompatibleVariableOverride]
+    devices: DualKeyCollection[WinProcessDevice] = collection(  # pyright: ignore[reportIncompatibleVariableOverride]
+        WinProcessDevice, collection_type=DualKeyCollection
+    )
 
     @property
     def executable(self) -> Path:
@@ -54,3 +63,10 @@ class WinProcessGame(GameEntry):
         if self.info.path is None:
             raise ValueError("尚未配置游戏可执行文件")
         return self.info.path
+
+
+@WinProcessGame.connect(phase="runtime", group="info")
+async def rebuild_on_configuration_change(sender, event):
+    """驱动捕获的配置改变时重建，名称与设置策略变化沿用当前控制器。"""
+    if event.field in {"launch_path", "path"} and event.value != event.old_value:
+        await sender._control.rebuild()
