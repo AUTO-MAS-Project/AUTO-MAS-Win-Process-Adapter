@@ -8,7 +8,7 @@ import os
 import tempfile
 from pathlib import Path
 from typing import BinaryIO
-from uuid import UUID, uuid5
+from uuid import UUID
 
 import psutil
 from auto_mas_core import ClientControl, DeviceStatus, DeviceSubscribeError, LockTicket
@@ -42,10 +42,9 @@ class WinProcessControl(ClientControl[WinProcessGame, WinProcessDevice]):
 
     async def ensure_devices(self) -> None:
         entry = self.config
-        if not entry.devices:
+        if "client" not in entry.devices:
             entry.devices.add(
                 WinProcessDevice,
-                uid=uuid5(entry.uid, "client"),
                 payload={"info": {"index": "client", "name": entry.info.name}},
             )
             await entry.devices.commit()
