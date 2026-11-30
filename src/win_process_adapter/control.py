@@ -8,7 +8,7 @@ import os
 import tempfile
 from pathlib import Path
 from typing import BinaryIO
-from uuid import UUID, uuid5
+from uuid import UUID
 
 import psutil
 from auto_mas_core import ClientControl, DeviceStatus, DeviceSubscribeError, LockTicket
@@ -40,18 +40,17 @@ class WinProcessControl(ClientControl[WinProcessGame, WinProcessDevice]):
     def launcher_path(self):
         return self.config.info.launch_path
 
-    async def initialize_devices(self) -> None:
+    async def ensure_devices(self) -> None:
         entry = self.config
-        if not entry.devices:
+        if "client" not in entry.devices:
             entry.devices.add(
                 WinProcessDevice,
-                uid=uuid5(entry.uid, "client"),
-                payload={"info": {"name": entry.info.name}},
+                payload={"info": {"index": "client", "name": entry.info.name}},
             )
             await entry.devices.commit()
 
     async def _refresh(self) -> None:
-        await self.initialize_devices()
+        await self.ensure_devices()
         entry = self.config
         running = await self._process.is_running()
         if not running and entry.info.path is not None:

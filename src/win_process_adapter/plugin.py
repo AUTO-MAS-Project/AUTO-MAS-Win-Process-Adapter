@@ -5,6 +5,7 @@ from __future__ import annotations
 import sys
 
 from auto_mas_core import GameAdapterPlugin, GameTypeDecl
+from auto_mas_core.adapters.game import game_control_created
 
 from .control import WinProcessControl, search_installed
 from .schema import WinProcessDevice, WinProcessGame
@@ -26,6 +27,7 @@ class Plugin(GameAdapterPlugin):
             raise RuntimeError("Windows 通用进程适配仅支持 Windows")
 
     async def on_enable(self) -> None:
+        game_control_created.connect(self.prepare_created_control, weak=False)
         for entry in self.instances():
             if isinstance(entry, WinProcessGame):
                 await entry._control.refresh()
@@ -34,6 +36,12 @@ class Plugin(GameAdapterPlugin):
         await self.on_teardown()
 
     async def on_teardown(self) -> None:
+        game_control_created.disconnect(self.prepare_created_control)
         for entry in self.instances():
             if isinstance(entry, WinProcessGame):
                 await entry._control.teardown()
+
+    @staticmethod
+    async def prepare_created_control(sender, *, control):
+        if isinstance(sender, WinProcessGame):
+            await control.ensure_devices()
