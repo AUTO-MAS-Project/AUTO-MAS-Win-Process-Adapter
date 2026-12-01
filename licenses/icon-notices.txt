@@ -1,0 +1,4 @@
+四格窗按 Windows 平台标识绘制。Windows 是 Microsoft 的商标。
+
+角标中的吉祥物取自 AUTO-MAS 的 frontend/public/AUTO-MAS.ico。
+https://github.com/AUTO-MAS-Project/AUTO-MAS/blob/dev/frontend/public/AUTO-MAS.ico
