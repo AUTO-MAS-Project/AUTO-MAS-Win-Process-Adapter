@@ -69,4 +69,9 @@ class WinProcessGame(GameEntry):
 async def rebuild_on_configuration_change(sender, event):
     """驱动捕获的配置改变时重建，名称与设置策略变化沿用当前控制器。"""
     if event.field in {"launch_path", "path"} and event.value != event.old_value:
-        await sender._control.rebuild()
+        from auto_mas_core.host.core import GameManager
+
+        await GameManager.rebuild_control(sender)
+
+
+GAME_TYPE_KEY = "win_process"

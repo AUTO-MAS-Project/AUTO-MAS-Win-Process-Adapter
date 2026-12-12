@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "auto-mas-win-process-adapter"
-version = "0.2.1.dev1"
+version = "1.0.0b1"
 description = "Windows game process adapter"
 readme = { file = "README.md", content-type = "text/markdown" }
 requires-python = ">=3.12,<3.13"
@@ -15,6 +15,7 @@ keywords = ["auto-mas-plugin", "auto-mas-id:win_process_adapter"]
 dependencies = ["auto-mas-core==5.10.0b2.dev2"]
 
 [project.urls]
+Changelog = "https://github.com/AUTO-MAS-Project/AUTO-MAS-Win-Process-Adapter/blob/master/CHANGELOG.md"
 Homepage = "https://github.com/AUTO-MAS-Project/AUTO-MAS-Win-Process-Adapter"
 Repository = "https://github.com/AUTO-MAS-Project/AUTO-MAS-Win-Process-Adapter"
 Documentation = "https://github.com/AUTO-MAS-Project/AUTO-MAS-Win-Process-Adapter/blob/master/README.md"

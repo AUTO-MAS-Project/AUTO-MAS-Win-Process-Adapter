@@ -11,16 +11,14 @@ from typing import BinaryIO
 from uuid import UUID
 
 import psutil
-from auto_mas_core import ClientControl, DeviceStatus, DeviceSubscribeError, LockTicket
+from auto_mas_core import DeviceStatus, DeviceSubscribeError, GameControl, LockTicket
 from auto_mas_core.utils import ProcessInfo, ProcessManager, file_lock
 
 from .schema import WinProcessDevice, WinProcessGame
 
 
-class WinProcessControl(ClientControl[WinProcessGame, WinProcessDevice]):
+class WinProcessControl(GameControl[WinProcessGame, WinProcessDevice]):
     """配置保存目标身份，控制器在运行期跟踪真实进程。"""
-
-    capabilities = ("open", "close", "show", "hide", "minimize", "maximize")
 
     def __init__(self, config: WinProcessGame | None = None) -> None:
         super().__init__(config=config)
@@ -31,14 +29,6 @@ class WinProcessControl(ClientControl[WinProcessGame, WinProcessDevice]):
     @property
     def busy(self) -> bool:
         return self._operation.locked()
-
-    @property
-    def executable_path(self):
-        return self.config.info.path
-
-    @property
-    def launcher_path(self):
-        return self.config.info.launch_path
 
     async def ensure_devices(self) -> None:
         entry = self.config
@@ -252,7 +242,7 @@ class WinProcessControl(ClientControl[WinProcessGame, WinProcessDevice]):
             if win32gui.GetWindowPlacement(hwnd)[1] != win32con.SW_SHOWMAXIMIZED:
                 raise RuntimeError("游戏窗口最大化失败")
 
-    async def teardown(self) -> None:
+    async def close_resources(self) -> None:
         """解除进程观察，显式关闭由设备操作入口负责。"""
         async with self.operation_scope(self._operation):
             await self._process.clear()
