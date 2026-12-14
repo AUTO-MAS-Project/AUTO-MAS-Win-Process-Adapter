@@ -1,16 +1,19 @@
 <!-- auto-mas:i18n
 {
   "display_name_i18n": {
+    "zh_TW": "通用 Windows 程序適配",
     "zh_CN": "通用 Windows 进程适配",
     "en": "Windows Process Adapter",
     "ja": "Windows プロセスアダプター"
   },
   "description_i18n": {
+    "zh_TW": "通用 Windows 程序適配",
     "zh_CN": "通用 Windows 进程适配",
     "en": "Windows Process Adapter",
     "ja": "Windows プロセスアダプター"
   },
   "tags_i18n": {
+    "zh_TW": ["遊戲","程序"],
     "zh_CN": [
       "游戏",
       "进程"
