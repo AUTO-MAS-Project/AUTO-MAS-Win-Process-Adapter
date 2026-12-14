@@ -1,18 +1,24 @@
 <!-- auto-mas:i18n
 {
   "display_name_i18n": {
+    "de_DE": "Windows-Prozessadapter",
+    "sv_SE": "Windows-processadapter",
     "zh_TW": "通用 Windows 程序適配",
     "zh_CN": "通用 Windows 进程适配",
     "en": "Windows Process Adapter",
     "ja": "Windows プロセスアダプター"
   },
   "description_i18n": {
+    "de_DE": "Verwaltet Windows-Prozesse.",
+    "sv_SE": "Hantera Windows-processer.",
     "zh_TW": "通用 Windows 程序適配",
     "zh_CN": "通用 Windows 进程适配",
     "en": "Windows Process Adapter",
     "ja": "Windows プロセスアダプター"
   },
   "tags_i18n": {
+    "de_DE": ["Spiel","Prozess"],
+    "sv_SE": ["Spel","Process"],
     "zh_TW": ["遊戲","程序"],
     "zh_CN": [
       "游戏",
