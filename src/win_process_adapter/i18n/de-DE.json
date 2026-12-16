@@ -1,3 +1,19 @@
 {
-  "plugins.win_process_adapter.display_name": "Windows-Prozessadapter"
+  "plugins.win_process_adapter.display_name": "Windows-Prozessadapter",
+  "plugins.win_process_adapter.game.config.info.path.label": "Ausführbare Datei",
+  "plugins.win_process_adapter.game.config.info.launch_path.label": "Launcher",
+  "plugins.win_process_adapter.game.config.info.launch_with_launcher.label": "Über Launcher starten",
+  "plugins.win_process_adapter.game.config.info.launch_with_launcher.tip": "Startet das Spiel über den angegebenen Launcher. Ohne Launcher-Pfad startet das Spiel direkt.",
+  "plugins.win_process_adapter.game.config.info.working_directory.label": "Arbeitsverzeichnis",
+  "plugins.win_process_adapter.game.config.info.arguments.label": "Startargumente",
+  "plugins.win_process_adapter.game.config.info.arguments.tip": "Ein Argument pro Zeile. Leerzeichen innerhalb einer Zeile bleiben erhalten.",
+  "plugins.win_process_adapter.game.config.info.wait_time.label": "Zeitlimit",
+  "plugins.win_process_adapter.game.config.info.wait_time.unit": "s",
+  "plugins.win_process_adapter.game.config.info.wait_time.tip": "Maximale Wartezeit beim Starten oder Schließen des Spiels.",
+  "plugins.win_process_adapter.game.config.info.force_kill.label": "Beenden des Spielprozesses erzwingen",
+  "plugins.win_process_adapter.game.config.info.force_kill.tip": "Beendet den Spielprozess sofort. Nicht gespeicherter Fortschritt kann verloren gehen.",
+  "plugins.win_process_adapter.game.config.summary.timeout": "{seconds} s",
+  "plugins.win_process_adapter.game.config.summary.direct_launch": "Direkter Start",
+  "plugins.win_process_adapter.game.config.summary.via_launcher": "Über Launcher",
+  "plugins.win_process_adapter.game.config.summary.force_close": "Beenden erzwingen"
 }

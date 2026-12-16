@@ -1,6 +1,7 @@
 """游戏适配登记；具体控制器资源由配置信号与插件生命周期配对释放。"""
 
 import sys
+from functools import partial
 
 from auto_mas_core import Config, GameAdapterPlugin, GameTypeDecl, config_manager
 from auto_mas_core.adapters.game import game_control_created
@@ -8,6 +9,8 @@ from auto_mas_core.utils import get_logger
 
 from .control import WinProcessControl, search_installed
 from .schema import GAME_TYPE_KEY, WinProcessDevice, WinProcessGame
+
+logger = get_logger("游戏适配")
 
 
 class Plugin(GameAdapterPlugin):
@@ -26,10 +29,8 @@ class Plugin(GameAdapterPlugin):
     async def on_enable(self):
         self._controls = {}
 
-        async def remove_control(sender, event):
-            await self.remove_control(sender, event)
-
-        self._remove_receiver = remove_control
+        # 配置信号需在回调上记录解订信息，绑定方法本身不能附加属性。
+        self._remove_receiver = partial(self.remove_control)
         game_control_created.connect(self.prepare_created_control, weak=False)
         Config.GameConfig.connect(self._remove_receiver, phase="runtime", kind="remove")
         for entry in self.instances():
@@ -58,10 +59,8 @@ class Plugin(GameAdapterPlugin):
             try:
                 await control.ensure_devices()
                 await control.refresh()
-            except Exception as error:
-                get_logger("游戏适配").warning(
-                    f"游戏暂不可用，保留配置和恢复材料：{error}"
-                )
+            except Exception:
+                logger.exception("游戏暂不可用，保留配置")
 
         async with config_manager.transaction():
             self._controls[sender.uid] = control
@@ -94,11 +93,10 @@ class Plugin(GameAdapterPlugin):
             Config.GameConfig.disconnect(
                 self._remove_receiver, phase="runtime", kind="remove"
             )
-        controls = tuple(getattr(self, "_controls", {}).values())
-        if hasattr(self, "_controls"):
-            self._controls.clear()
-        for control in controls:
+        controls = getattr(self, "_controls", {})
+        self._controls = {}
+        for control in controls.values():
             try:
                 await control.close_resources()
-            except Exception as error:
-                get_logger("游戏适配").warning(f"游戏观察资源清理失败：{error}")
+            except Exception:
+                logger.exception("游戏观察资源清理失败")

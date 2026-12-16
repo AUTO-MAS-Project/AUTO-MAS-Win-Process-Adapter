@@ -1,3 +1,19 @@
 {
-  "plugins.win_process_adapter.display_name": "Windows-processadapter"
+  "plugins.win_process_adapter.display_name": "Windows-processadapter",
+  "plugins.win_process_adapter.game.config.info.path.label": "Körbar fil",
+  "plugins.win_process_adapter.game.config.info.launch_path.label": "Startprogram",
+  "plugins.win_process_adapter.game.config.info.launch_with_launcher.label": "Använd startprogram",
+  "plugins.win_process_adapter.game.config.info.launch_with_launcher.tip": "Starta spelet via det angivna startprogrammet. Om sökvägen är tom startas spelet direkt.",
+  "plugins.win_process_adapter.game.config.info.working_directory.label": "Arbetskatalog",
+  "plugins.win_process_adapter.game.config.info.arguments.label": "Startargument",
+  "plugins.win_process_adapter.game.config.info.arguments.tip": "Ett argument per rad. Blanksteg inom en rad bevaras.",
+  "plugins.win_process_adapter.game.config.info.wait_time.label": "Tidsgräns",
+  "plugins.win_process_adapter.game.config.info.wait_time.unit": "s",
+  "plugins.win_process_adapter.game.config.info.wait_time.tip": "Så länge väntar AUTO-MAS på att spelet ska starta eller avslutas.",
+  "plugins.win_process_adapter.game.config.info.force_kill.label": "Tvångsavsluta spelprocessen",
+  "plugins.win_process_adapter.game.config.info.force_kill.tip": "Avsluta spelprocessen direkt när spelet stängs. Osparade framsteg kan gå förlorade.",
+  "plugins.win_process_adapter.game.config.summary.timeout": "{seconds} s",
+  "plugins.win_process_adapter.game.config.summary.direct_launch": "Direktstart",
+  "plugins.win_process_adapter.game.config.summary.via_launcher": "Via startprogram",
+  "plugins.win_process_adapter.game.config.summary.force_close": "Tvångsavsluta"
 }
