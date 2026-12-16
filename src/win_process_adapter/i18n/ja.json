@@ -1,3 +1,19 @@
 {
-  "plugins.win_process_adapter.display_name": "Windows プロセスアダプター"
+  "plugins.win_process_adapter.display_name": "Windows プロセスアダプター",
+  "plugins.win_process_adapter.game.config.info.path.label": "実行ファイル",
+  "plugins.win_process_adapter.game.config.info.launch_path.label": "ランチャー",
+  "plugins.win_process_adapter.game.config.info.launch_with_launcher.label": "ランチャー経由で起動",
+  "plugins.win_process_adapter.game.config.info.launch_with_launcher.tip": "有効にすると指定したランチャーからゲームを起動します。ランチャーが未設定の場合は直接起動します。",
+  "plugins.win_process_adapter.game.config.info.working_directory.label": "作業フォルダー",
+  "plugins.win_process_adapter.game.config.info.arguments.label": "起動引数",
+  "plugins.win_process_adapter.game.config.info.arguments.tip": "1 行に 1 引数。行内の空白は保持されます。",
+  "plugins.win_process_adapter.game.config.info.wait_time.label": "操作タイムアウト",
+  "plugins.win_process_adapter.game.config.info.wait_time.unit": "秒",
+  "plugins.win_process_adapter.game.config.info.wait_time.tip": "ゲームの起動または終了を待つ時間の上限です。",
+  "plugins.win_process_adapter.game.config.info.force_kill.label": "対象プロセスを強制終了",
+  "plugins.win_process_adapter.game.config.info.force_kill.tip": "ゲームを閉じる際にプロセスを強制終了します。未保存の進行状況が失われることがあります。",
+  "plugins.win_process_adapter.game.config.summary.timeout": "{seconds}秒",
+  "plugins.win_process_adapter.game.config.summary.direct_launch": "直接起動",
+  "plugins.win_process_adapter.game.config.summary.via_launcher": "ランチャー経由",
+  "plugins.win_process_adapter.game.config.summary.force_close": "強制終了"
 }

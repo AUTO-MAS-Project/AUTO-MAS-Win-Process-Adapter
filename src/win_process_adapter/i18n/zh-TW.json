@@ -1,3 +1,19 @@
 {
-  "plugins.win_process_adapter.display_name": "通用 Windows 程序適配"
+  "plugins.win_process_adapter.display_name": "通用 Windows 程序適配",
+  "plugins.win_process_adapter.game.config.info.path.label": "可執行程式",
+  "plugins.win_process_adapter.game.config.info.launch_path.label": "啟動器",
+  "plugins.win_process_adapter.game.config.info.launch_with_launcher.label": "透過啟動器啟動",
+  "plugins.win_process_adapter.game.config.info.launch_with_launcher.tip": "指定啟動器並開啟此項後，透過啟動器啟動遊戲。啟動器留空時直接啟動遊戲。",
+  "plugins.win_process_adapter.game.config.info.working_directory.label": "工作目錄",
+  "plugins.win_process_adapter.game.config.info.arguments.label": "啟動引數",
+  "plugins.win_process_adapter.game.config.info.arguments.tip": "每行一個引數；一行中的空格屬於同一引數",
+  "plugins.win_process_adapter.game.config.info.wait_time.label": "操作逾時",
+  "plugins.win_process_adapter.game.config.info.wait_time.unit": "秒",
+  "plugins.win_process_adapter.game.config.info.wait_time.tip": "啟動或關閉遊戲時允許等待的最長時間。",
+  "plugins.win_process_adapter.game.config.info.force_kill.label": "強制關閉目標程序",
+  "plugins.win_process_adapter.game.config.info.force_kill.tip": "關閉遊戲時直接結束程序，可能遺失未儲存的進度。",
+  "plugins.win_process_adapter.game.config.summary.timeout": "{seconds}s",
+  "plugins.win_process_adapter.game.config.summary.direct_launch": "直接啟動",
+  "plugins.win_process_adapter.game.config.summary.via_launcher": "經啟動器",
+  "plugins.win_process_adapter.game.config.summary.force_close": "強制關閉"
 }

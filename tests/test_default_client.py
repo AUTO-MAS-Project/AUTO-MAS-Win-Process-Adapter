@@ -4,7 +4,8 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from auto_mas_core import ConfigCollection, DeviceStatus
-from auto_mas_core.adapters.game import game_control_created
+from auto_mas_core.adapters.game import TRIGGER_TICKET, game_control_created
+from auto_mas_core.utils import ProcessManager
 
 from win_process_adapter.plugin import Plugin
 
@@ -37,3 +38,68 @@ class DefaultClientTest(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(client.info.status, DeviceStatus.OFFLINE)
             finally:
                 await plugin.on_disable()
+
+    async def test_summary_matches_actual_launch_program(self):
+        root = Path(self.enterContext(TemporaryDirectory()))
+        game, launcher = root / "game.exe", root / "launcher.exe"
+        game.touch()
+        launcher.touch()
+        plugin = Plugin()
+        targets = ConfigCollection.build([plugin.game_class])
+        await targets.activate()
+
+        for path, enabled, program in (
+            (None, True, game),
+            (launcher, True, launcher),
+            (launcher, False, game),
+            (game, True, game),
+        ):
+            with self.subTest(path=path, enabled=enabled):
+                uid = targets.add(
+                    plugin.game_class,
+                    payload={
+                        "info": {
+                            "path": str(game),
+                            "launch_path": str(path) if path else None,
+                            "launch_with_launcher": enabled,
+                            "arguments": ["--profile", "My Game"],
+                            "wait_time": 45,
+                            "force_kill": True,
+                        }
+                    },
+                )
+                await targets.commit()
+                entry = targets[uid]
+                control = plugin.control_class(config=entry)
+                await control.ensure_devices()
+                device = entry.devices["client"]
+                summary = entry.model_dump(mode="json", context={"audience": "api"})[
+                    "ui"
+                ]["summary"]
+                mode = "via_launcher" if program == launcher else "direct_launch"
+                self.assertEqual(
+                    summary, {"timeout": {"seconds": 45}, mode: {}, "force_close": {}}
+                )
+                self.assertNotIn(
+                    "ui", entry.model_dump(mode="json", context={"audience": "persist"})
+                )
+
+                with (
+                    patch("psutil.process_iter", return_value=[]),
+                    patch.object(ProcessManager, "open_process") as launch,
+                    patch.object(
+                        ProcessManager,
+                        "is_running",
+                        side_effect=lambda: launch.await_count > 0,
+                    ),
+                ):
+                    await control.open(device.uid, ticket=TRIGGER_TICKET)
+                    self.assertEqual(
+                        launch.await_args.args, (program, "--profile", "My Game")
+                    )
+                    tracked = launch.await_args.kwargs.get("target_process")
+                    self.assertEqual(
+                        tracked.exe if tracked else None,
+                        str(game) if program == launcher else None,
+                    )
+                    self.assertEqual(device.info.status, DeviceStatus.ONLINE)

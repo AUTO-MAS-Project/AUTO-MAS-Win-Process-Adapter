@@ -1,3 +1,19 @@
 {
-  "plugins.win_process_adapter.display_name": "Windows Process Adapter"
+  "plugins.win_process_adapter.display_name": "Windows Process Adapter",
+  "plugins.win_process_adapter.game.config.info.path.label": "Executable",
+  "plugins.win_process_adapter.game.config.info.launch_path.label": "Launcher",
+  "plugins.win_process_adapter.game.config.info.launch_with_launcher.label": "Launch through launcher",
+  "plugins.win_process_adapter.game.config.info.launch_with_launcher.tip": "Use the configured launcher to start the game. If the launcher path is empty, start the game directly.",
+  "plugins.win_process_adapter.game.config.info.working_directory.label": "Working directory",
+  "plugins.win_process_adapter.game.config.info.arguments.label": "Launch arguments",
+  "plugins.win_process_adapter.game.config.info.arguments.tip": "One argument per line; spaces within a line are preserved.",
+  "plugins.win_process_adapter.game.config.info.wait_time.label": "Operation timeout",
+  "plugins.win_process_adapter.game.config.info.wait_time.unit": "s",
+  "plugins.win_process_adapter.game.config.info.wait_time.tip": "Maximum time to wait for the game to start or close.",
+  "plugins.win_process_adapter.game.config.info.force_kill.label": "Force close target process",
+  "plugins.win_process_adapter.game.config.info.force_kill.tip": "End the game process immediately when closing. Unsaved progress may be lost.",
+  "plugins.win_process_adapter.game.config.summary.timeout": "{seconds}s",
+  "plugins.win_process_adapter.game.config.summary.direct_launch": "Direct launch",
+  "plugins.win_process_adapter.game.config.summary.via_launcher": "Via launcher",
+  "plugins.win_process_adapter.game.config.summary.force_close": "Force close"
 }
