@@ -5,6 +5,7 @@ from unittest.mock import AsyncMock, Mock, patch
 
 from auto_mas_core import ConfigCollection, DeviceStatus
 from auto_mas_core.adapters.game import TRIGGER_TICKET, game_control_created
+from auto_mas_core.host.config_errors import ReportableError
 from auto_mas_core.utils import ProcessManager
 
 from win_process_adapter.plugin import Plugin
@@ -71,7 +72,7 @@ class DefaultClientTest(unittest.IsolatedAsyncioTestCase):
             with self.assertRaises(TimeoutError):
                 await control.open(device.uid, ticket=TRIGGER_TICKET)
             self.assertEqual(device.info.status, DeviceStatus.OFFLINE)
-            with self.assertRaisesRegex(RuntimeError, "启动器.*12345"):
+            with self.assertRaisesRegex(ReportableError, "启动器.*12345"):
                 await control.open(device.uid, ticket=TRIGGER_TICKET)
             with self.assertRaises(RuntimeError):
                 await control.show(device.uid, ticket=TRIGGER_TICKET)
@@ -81,7 +82,7 @@ class DefaultClientTest(unittest.IsolatedAsyncioTestCase):
 
             entry.info.launch_path = None
             await entry.commit()
-            with self.assertRaisesRegex(RuntimeError, "启动器.*12345"):
+            with self.assertRaisesRegex(ReportableError, "启动器.*12345"):
                 await control.open(device.uid, ticket=TRIGGER_TICKET)
             child.terminate.assert_not_called()
             await control.stop_process(device.uid, ticket=TRIGGER_TICKET)

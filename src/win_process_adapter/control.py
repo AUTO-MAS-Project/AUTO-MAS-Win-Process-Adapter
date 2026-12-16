@@ -13,6 +13,7 @@ from uuid import UUID
 
 import psutil
 from auto_mas_core import DeviceStatus, DeviceSubscribeError, GameControl, LockTicket
+from auto_mas_core.host.config_errors import ReportableError
 from auto_mas_core.utils import ProcessInfo, ProcessManager, file_lock
 
 from .schema import WinProcessDevice, WinProcessGame
@@ -118,7 +119,7 @@ class WinProcessControl(GameControl[WinProcessGame, WinProcessDevice]):
             return True
         child = self._process.launched_process
         if self._via_launcher and child is not None and child.returncode is None:
-            raise RuntimeError(
+            raise ReportableError(
                 f"请先退出仍在运行的启动器（PID {child.pid}），再启动游戏。"
             )
         return False
