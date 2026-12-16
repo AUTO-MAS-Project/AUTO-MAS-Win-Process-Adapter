@@ -11,20 +11,20 @@ from pathlib import Path
 from typing import BinaryIO
 from uuid import UUID
 
-import psutil
 from auto_mas_core import DeviceStatus, DeviceSubscribeError, GameControl, LockTicket
 from auto_mas_core.host.config_errors import ReportableError
+from auto_mas_core.host.utils_common_process_operations import iter_scoped_process_info
 from auto_mas_core.utils import ProcessInfo, ProcessManager, file_lock
 
 from .schema import WinProcessDevice, WinProcessGame
 
 
 def _find_client(executable: Path) -> ProcessInfo | None:
-    """仅接管完整路径唯一匹配的进程，避免同名或多开时误操作。"""
+    """仅接管当前 Windows 会话内完整路径唯一匹配的进程。"""
     path = executable.resolve()
     target = None
-    for proc in psutil.process_iter(["exe"]):
-        exe = proc.info["exe"]
+    for proc, info in iter_scoped_process_info(["exe"], current_session_only=True):
+        exe = info["exe"]
         if not exe or Path(exe).resolve() != path:
             continue
         if target is not None:

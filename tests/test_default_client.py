@@ -1,3 +1,4 @@
+import os
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -89,6 +90,43 @@ class DefaultClientTest(unittest.IsolatedAsyncioTestCase):
             child.terminate.assert_called_once()
             await control.open(device.uid, ticket=TRIGGER_TICKET)
             self.assertEqual(device.info.status, DeviceStatus.ONLINE)
+
+    async def test_refresh_only_counts_clients_in_current_session(self):
+        game = Path(self.enterContext(TemporaryDirectory())) / "game.exe"
+        game.touch()
+        plugin = Plugin()
+        entry = plugin.game_class.build(info={"path": str(game)})
+        await entry.activate()
+        control = plugin.control_class(config=entry)
+        await control.ensure_devices()
+        device = entry.devices["client"]
+
+        info = {"exe": str(game), "create_time": 1}
+        other = Mock(pid=os.getpid() + 1, info=info)
+        local = Mock(pid=os.getpid(), info=info)
+        local.as_dict.return_value = info
+        local.is_running.return_value = True
+        processes = [other]
+        current = []
+        with (
+            patch("psutil.process_iter", return_value=processes),
+            patch(
+                "win_process_adapter.control.iter_scoped_process_info",
+                return_value=current,
+            ),
+        ):
+            await control.refresh()
+            self.assertEqual(device.info.status, DeviceStatus.OFFLINE)
+
+            processes.append(local)
+            current.append((local, info))
+            await control.refresh()
+            self.assertEqual(device.info.status, DeviceStatus.ONLINE)
+
+            await control.close_resources()
+            current.append((Mock(pid=os.getpid() + 2), info))
+            with self.assertRaisesRegex(RuntimeError, "多个进程"):
+                await control.refresh()
 
     async def test_summary_matches_actual_launch_program(self):
         root = Path(self.enterContext(TemporaryDirectory()))
