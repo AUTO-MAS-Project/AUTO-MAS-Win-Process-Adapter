@@ -1,7 +1,7 @@
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from unittest.mock import patch
+from unittest.mock import AsyncMock, Mock, patch
 
 from auto_mas_core import ConfigCollection, DeviceStatus
 from auto_mas_core.adapters.game import TRIGGER_TICKET, game_control_created
@@ -38,6 +38,56 @@ class DefaultClientTest(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(client.info.status, DeviceStatus.OFFLINE)
             finally:
                 await plugin.on_disable()
+
+    async def test_launcher_timeout_keeps_game_offline_until_cleanup(self):
+        root = Path(self.enterContext(TemporaryDirectory()))
+        game, launcher = root / "game.exe", root / "launcher.exe"
+        game.touch()
+        launcher.touch()
+        plugin = Plugin()
+        entry = plugin.game_class.build(
+            info={"path": str(game), "launch_path": str(launcher)}
+        )
+        await entry.activate()
+        control = plugin.control_class(config=entry)
+        await control.ensure_devices()
+        device = entry.devices["client"]
+        child = Mock(pid=12345, returncode=None, wait=AsyncMock())
+
+        async def launch(manager, program, *args, **kwargs):
+            if program == launcher:
+                manager.process = child
+                raise TimeoutError
+            manager.process = Mock(returncode=None)
+
+        with (
+            patch("psutil.process_iter", return_value=[]),
+            patch.object(
+                ProcessManager, "open_process", autospec=True, side_effect=launch
+            ),
+            patch.object(ProcessManager, "show_window") as show,
+            patch.object(ProcessManager, "close") as close,
+        ):
+            with self.assertRaises(TimeoutError):
+                await control.open(device.uid, ticket=TRIGGER_TICKET)
+            self.assertEqual(device.info.status, DeviceStatus.OFFLINE)
+            with self.assertRaisesRegex(RuntimeError, "启动器.*12345"):
+                await control.open(device.uid, ticket=TRIGGER_TICKET)
+            with self.assertRaises(RuntimeError):
+                await control.show(device.uid, ticket=TRIGGER_TICKET)
+            await control.close(device.uid, ticket=TRIGGER_TICKET)
+            show.assert_not_awaited()
+            close.assert_not_awaited()
+
+            entry.info.launch_path = None
+            await entry.commit()
+            with self.assertRaisesRegex(RuntimeError, "启动器.*12345"):
+                await control.open(device.uid, ticket=TRIGGER_TICKET)
+            child.terminate.assert_not_called()
+            await control.stop_process(device.uid, ticket=TRIGGER_TICKET)
+            child.terminate.assert_called_once()
+            await control.open(device.uid, ticket=TRIGGER_TICKET)
+            self.assertEqual(device.info.status, DeviceStatus.ONLINE)
 
     async def test_summary_matches_actual_launch_program(self):
         root = Path(self.enterContext(TemporaryDirectory()))

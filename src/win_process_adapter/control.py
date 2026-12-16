@@ -38,6 +38,7 @@ class WinProcessControl(GameControl[WinProcessGame, WinProcessDevice]):
     def __init__(self, config: WinProcessGame | None = None) -> None:
         super().__init__(config=config)
         self._process = ProcessManager()
+        self._via_launcher = False
         self._operation = asyncio.Lock()
         self._resource_file: BinaryIO | None = None
 
@@ -57,7 +58,10 @@ class WinProcessControl(GameControl[WinProcessGame, WinProcessDevice]):
     async def _refresh(self) -> bool:
         entry = self.config
         await self.ensure_devices()
-        running = await self._process.is_running()
+        # 尚未绑定目标时，ProcessManager 会回退到启动器本身的存活状态。
+        running = (
+            not self._via_launcher or self._process.target_process is not None
+        ) and await self._process.is_running()
         if not running and entry.info.path is not None:
             target = await asyncio.to_thread(_find_client, entry.info.path)
             if target is not None:
@@ -108,23 +112,39 @@ class WinProcessControl(GameControl[WinProcessGame, WinProcessDevice]):
         if device_uid not in self.config.devices:
             raise KeyError("游戏设备不存在")
 
+    async def _refresh_for_launch(self) -> bool:
+        """先识别延迟出现的游戏，仅在剩下启动器时拒绝重试。"""
+        if await self._refresh():
+            return True
+        child = self._process.launched_process
+        if self._via_launcher and child is not None and child.returncode is None:
+            raise RuntimeError(
+                f"请先退出仍在运行的启动器（PID {child.pid}），再启动游戏。"
+            )
+        return False
+
     async def _launch(self, program: Path, *args: str, **options) -> None:
         executable = self.config.executable
-        if options.get("target_process") is None and program != executable:
+        via_launcher = program.resolve() != executable.resolve()
+        if options.get("target_process") is None and via_launcher:
             options["target_process"] = ProcessInfo(exe=str(executable))
         options["breakaway"] = True
+        previous = self._process.launched_process
         try:
             async with asyncio.timeout(self.config.info.wait_time):
                 await self._process.open_process(program, *args, **options)
                 if not await self._process.is_running():
                     raise RuntimeError("游戏启动后已经退出")
         finally:
+            # 等待游戏超时或被取消时，仍要保留已创建的启动器供显式清理。
+            if self._process.launched_process is not previous:
+                self._via_launcher = via_launcher
             await self._refresh()
 
     async def open(self, device_uid: UUID, *, ticket: LockTicket) -> None:
         self._check_device(device_uid, ticket)
         async with self.operation_scope(self._operation):
-            if await self._refresh():
+            if await self._refresh_for_launch():
                 return
             entry = self.config
             program = entry.launcher or entry.executable
@@ -145,7 +165,8 @@ class WinProcessControl(GameControl[WinProcessGame, WinProcessDevice]):
     ) -> None:
         self._check_device(device_uid, ticket)
         async with self.operation_scope(self._operation):
-            await self._refresh()
+            if not await self._refresh() and not force:
+                return
             try:
                 async with asyncio.timeout(timeout):
                     if force:
@@ -165,8 +186,7 @@ class WinProcessControl(GameControl[WinProcessGame, WinProcessDevice]):
     ) -> None:
         self._check_device(device_uid, ticket)
         async with self.operation_scope(self._operation):
-            await self._refresh()
-            if not await action():
+            if not await self._refresh() or not await action():
                 raise RuntimeError("游戏窗口不可用或窗口操作失败")
 
     async def show(self, device_uid: UUID, *, ticket: LockTicket) -> None:
@@ -181,8 +201,7 @@ class WinProcessControl(GameControl[WinProcessGame, WinProcessDevice]):
     async def maximize(self, device_uid: UUID, *, ticket: LockTicket) -> None:
         self._check_device(device_uid, ticket)
         async with self.operation_scope(self._operation):
-            await self._refresh()
-            hwnd = self._process.main_hwnd
+            hwnd = self._process.main_hwnd if await self._refresh() else None
             if hwnd is None:
                 raise RuntimeError("游戏窗口不可用")
             import win32con
@@ -213,7 +232,7 @@ class WinProcessControl(GameControl[WinProcessGame, WinProcessDevice]):
     ) -> None:
         self._check_device(uid, ticket)
         async with self.operation_scope(self._operation):
-            await self._refresh()
+            await self._refresh_for_launch()
             if options.get("target_process") is not None:
                 options["target_process"] = self._target(options["target_process"])
             await self._launch(Path(program), *args, **options)
@@ -233,6 +252,7 @@ class WinProcessControl(GameControl[WinProcessGame, WinProcessDevice]):
     ) -> None:
         self._check_device(uid, ticket)
         async with self.operation_scope(self._operation):
+            await self._refresh_for_launch()
             try:
                 async with asyncio.timeout(self.config.info.wait_time):
                     await self._process.open_protocol(url, self._target(target))
