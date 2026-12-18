@@ -14,7 +14,9 @@ from win_process_adapter.plugin import Plugin
 
 class DefaultClientTest(unittest.IsolatedAsyncioTestCase):
     async def test_new_target_has_one_offline_client(self):
-        executable = Path(self.enterContext(TemporaryDirectory())) / "offline-game.exe"
+        executable = (
+            Path(self.enterContext(TemporaryDirectory())).resolve() / "offline-game.exe"
+        )
         executable.touch()
         plugin = Plugin()
         targets = ConfigCollection.build([plugin.game_class])
@@ -42,7 +44,7 @@ class DefaultClientTest(unittest.IsolatedAsyncioTestCase):
                 await plugin.on_disable()
 
     async def test_launcher_timeout_keeps_game_offline_until_cleanup(self):
-        root = Path(self.enterContext(TemporaryDirectory()))
+        root = Path(self.enterContext(TemporaryDirectory())).resolve()
         game, launcher = root / "game.exe", root / "launcher.exe"
         game.touch()
         launcher.touch()
@@ -92,7 +94,7 @@ class DefaultClientTest(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(device.info.status, DeviceStatus.ONLINE)
 
     async def test_refresh_only_counts_clients_in_current_session(self):
-        game = Path(self.enterContext(TemporaryDirectory())) / "game.exe"
+        game = Path(self.enterContext(TemporaryDirectory())).resolve() / "game.exe"
         game.touch()
         plugin = Plugin()
         entry = plugin.game_class.build(info={"path": str(game)})
@@ -129,7 +131,7 @@ class DefaultClientTest(unittest.IsolatedAsyncioTestCase):
                 await control.refresh()
 
     async def test_summary_matches_actual_launch_program(self):
-        root = Path(self.enterContext(TemporaryDirectory()))
+        root = Path(self.enterContext(TemporaryDirectory())).resolve()
         game, launcher = root / "game.exe", root / "launcher.exe"
         game.touch()
         launcher.touch()
